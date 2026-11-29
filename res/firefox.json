@@ -64,7 +64,7 @@
 
       { "Title": "WueStudy", "URL": "https://wuestudy.zv.uni-wuerzburg.de", "Placement": "toolbar", "Folder": "Uni" },
       { "Title": "WueCampus", "URL": "https://wuecampus.uni-wuerzburg.de", "Placement": "toolbar", "Folder": "Uni" },
-      { "Title": "GitLab", "URL": "https://gitlab.informatik.uni-wuerzburg.de", "Placement": "toolbar", "Folder": "Uni" },
+      { "Title": "GitLab", "URL": "https://gitlab2.informatik.uni-wuerzburg.de", "Placement": "toolbar", "Folder": "Uni" },
 
       { "Title": "GitHub", "URL": "https://github.com", "Placement": "toolbar" },
       { "Title": "Element", "URL": "https://app.element.io", "Placement": "toolbar" },
