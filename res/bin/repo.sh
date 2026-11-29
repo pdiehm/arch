@@ -276,7 +276,7 @@ update() {
 case "${1:-help}" in
   help) help ;;
   clone | create | edit | list | remove | run | shell | temp) "$@" ;;
-  fetch | update) if (($# > 1)); then "$@"; else "$1" ./*; fi ;;
-  status) if (($# > 1)); then "$@"; elif [[ $OLDPWD =~ ~/Repos/([^/]+).* ]]; then "$@" "${BASH_REMATCH[1]}"; else fatal "Argument required"; fi ;;
+  fetch | update) if (($# > 1)); then "$@"; elif [[ $OLDPWD =~ ~/Repos/([^/]+).* ]]; then "$1" "${BASH_REMATCH[1]}"; else "$1" ./*; fi ;;
+  status) if (($# > 1)); then "$@"; elif [[ $OLDPWD =~ ~/Repos/([^/]+).* ]]; then "$1" "${BASH_REMATCH[1]}"; else fatal "Argument required"; fi ;;
   *) fatal "Illegal command: $1" ;;
 esac
