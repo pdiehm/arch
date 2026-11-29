@@ -1,0 +1,12 @@
+[UiSettings]
+ColorScheme=BreezeDark
+
+[env]
+defaultaudioapp=/usr/bin/tenacity
+defaultimageapp=/usr/bin/gimp
+defaultvideoapp=/usr/bin/kdenlive
+defaultprojectfolder[$e]=$HOME
+videotodefaultfolder=1
+
+[startup]
+showWelcome=false

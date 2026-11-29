@@ -3,6 +3,9 @@ import ./network
 package cups cups-browsed ipp-usb
 systemd -e {cups,cups-browsed,ipp-usb}.service
 
+package kdenlive tenacity
+copy -um 444 res/kdenlive.toml .config/kdenliverc
+
 package via-bin
 copy res/udev/via.rules /etc/udev/rules.d/10-via.rules
 
@@ -23,4 +26,4 @@ write /etc/systemd/system/alsa-restore.service.d/auto-mute.conf << EOF
 ExecStartPost=/usr/bin/amixer -c 2 sset "Auto-Mute Mode" Disabled
 EOF
 
-package tenacity kdenlive k3b qemu-full quickemu
+package k3b qemu-full quickemu
