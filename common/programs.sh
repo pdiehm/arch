@@ -6,7 +6,7 @@ symlink -u res/zsh .config/zsh
 package vim
 copy res/vimrc.vim /etc/vimrc
 
-package git git-delta
+package git git-delta git-lfs
 symlink -u res/git.conf .config/git/config
 
 package man-{db,pages}
