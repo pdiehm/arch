@@ -3,6 +3,12 @@ import ./network
 package cups cups-browsed ipp-usb
 systemd -e {cups,cups-browsed,ipp-usb}.service
 
+package freecad prusa-slicer
+symlink -u res/prusa/PrusaSlicer.ini .config/PrusaSlicer/PrusaSlicer.ini
+symlink -u res/prusa/AnycubicKobra2.ini .config/PrusaSlicer/printer/AnycubicKobra2.ini
+symlink -u res/prusa/Normal.ini .config/PrusaSlicer/print/Normal.ini
+symlink -u res/prusa/PLA.ini .config/PrusaSlicer/filament/PLA.ini
+
 package kdenlive tenacity
 copy -um 444 res/kdenlive.toml .config/kdenliverc
 
