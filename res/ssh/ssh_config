@@ -8,7 +8,7 @@ Match tagged="iso"
 Host *
   ControlMaster auto
   ControlPath ~/.ssh/%C
-  ControlPersist 5m
+  ControlPersist 1h
   IdentitiesOnly yes
   SetEnv TERM=xterm-256color
 
