@@ -1,4 +1,4 @@
-package aur/neovim vim-spell-de nvim-plugins-pd \
+package nvim-pd nvim-plugins-pd vim-spell-de \
   {bash,cmake,dockerfile,eslint,lua,tailwindcss,typescript,yaml}-language-server \
   vscode-{css,html,json}-languageserver python-{lsp-server,black,isort} \
   clang jdtls nixd phpactor rust-analyzer shellcheck texlab \
