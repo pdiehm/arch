@@ -1,3 +1,9 @@
+package kitty rofi waybar mako brightnessctl playerctl libnotify
+symlink -u res/kitty.conf .config/kitty/kitty.conf
+symlink -u res/rofi.rasi .config/rofi/config.rasi
+symlink -u res/waybar .config/waybar
+symlink -u res/mako.conf .config/mako/config
+
 package dolphin gwenview ffmpegthumbs kdegraphics-thumbnailers
 copy -um 444 res/user-places.xml .local/share/user-places.xbel
 copy -um 444 res/dolphin.toml .config/dolphinrc

@@ -1,5 +1,4 @@
 import ./base
-import ./interface
 import ./applications
 import ./yubikey
 import ./gnupg
