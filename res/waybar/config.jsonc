@@ -6,6 +6,7 @@
   "hyprland/workspaces": {
     "format": "{icon}",
     "format-icons": { "special": "S" },
+    "tooltip": false,
     "all-outputs": true,
     "show-special": true,
     "move-to-monitor": true
