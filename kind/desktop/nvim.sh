@@ -3,7 +3,7 @@ package nvim-pd nvim-plugins-pd vim-spell-de \
   vscode-{css,html,json}-languageserver python-{lsp-server,black,isort} \
   clang jdtls nixd phpactor rust-analyzer shellcheck texlab \
   prettier prettier-plugin-{css-order,organize-imports,php,xml} \
-  bibtex-tidy cmake-format dockerfmt google-java-format nixfmt shfmt stylua
+  bibtex-tidy cmake-format dockerfmt google-java-format nixfmt-pd shfmt stylua
 
 symlink -u res/nvim .config/nvim
 write -au .config/dropin/env.sh "EDITOR=nvim"
