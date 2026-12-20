@@ -1,4 +1,4 @@
-package kitty rofi waybar mako brightnessctl playerctl libnotify
+package kitty rofi waybar-pd mako brightnessctl playerctl libnotify
 symlink -u res/kitty.conf .config/kitty/kitty.conf
 symlink -u res/rofi.rasi .config/rofi/config.rasi
 symlink -u res/waybar .config/waybar
