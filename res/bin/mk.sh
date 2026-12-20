@@ -20,7 +20,7 @@ elif [[ $SOURCE == arch.iso ]]; then
   cp /etc/pacman.d/mirrorlist "$TMP/config/airootfs/etc/pacman.d"
   printf "%s\n" linux-firmware arch-install-scripts dosfstools btrfs-progs cryptsetup >> "$TMP/config/packages.x86_64"
   echo "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPFQ+VK4y/tYvIGxEwalz6CPuDckHooWvJT8+ZmXvUv8" > "$TMP/config/airootfs/root/.ssh/authorized_keys"
-  echo "pacman-key --init && pacman-key --populate && curl -fsSL https://pdiehm.github.io/arch | sh" > "$TMP/config/airootfs/root/.bash_profile"
+  echo "pacman-key --init && pacman-key --populate && curl -fsSL https://pdiehm.github.io/arch/install.sh | sh" > "$TMP/config/airootfs/root/.bash_profile"
 
   mkarchiso -vr -o "$TMP/out" -w "$TMP/work" "$TMP/config"
   mv "$TMP/out"/*.iso "$TARGET"
