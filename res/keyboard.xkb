@@ -125,6 +125,8 @@ xkb_keymap {
     <XMM> = 121; // Extra Media Mute
     <XML> = 122; // Extra Media Lower Volume
     <XMR> = 123; // Extra Media Raise Volume
+    <XBD> = 232; // Extra Brightness Down
+    <XBU> = 233; // Extra Brightness Up
   };
 
   xkb_types {
@@ -280,6 +282,8 @@ xkb_keymap {
     key <XMM> {[ XF86AudioMute ]};
     key <XML> {[ XF86AudioLowerVolume ]};
     key <XMR> {[ XF86AudioRaiseVolume ]};
+    key <XBD> {[ XF86MonBrightnessDown ]};
+    key <XBU> {[ XF86MonBrightnessUp ]};
   };
 };
 
