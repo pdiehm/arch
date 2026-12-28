@@ -5,7 +5,7 @@
     <metadata owner="http://www.kde.org">
       <withBaloo>true</withBaloo>
       <GroupState-Places-IsHidden>false</GroupState-Places-IsHidden>
-      <GroupState-Remote-IsHidden>false</GroupState-Remote-IsHidden>
+      <GroupState-Remote-IsHidden>true</GroupState-Remote-IsHidden>
       <GroupState-Devices-IsHidden>false</GroupState-Devices-IsHidden>
       <GroupState-RemovableDevices-IsHidden>false</GroupState-RemovableDevices-IsHidden>
       <GroupState-Tags-IsHidden>true</GroupState-Tags-IsHidden>
@@ -33,16 +33,8 @@
     <title>Temp</title>
     <info><metadata owner="http://freedesktop.org"><bookmark:icon name="folder-temp" /></metadata></info>
   </bookmark>
-  <bookmark href="fish://bowser/home/pascal/archive">
-    <title>Archive</title>
-    <info><metadata owner="http://freedesktop.org"><bookmark:icon name="folder-tar" /></metadata></info>
-  </bookmark>
   <bookmark href="trash:/">
     <title>Trash</title>
     <info><metadata owner="http://freedesktop.org"><bookmark:icon name="user-trash" /></metadata></info>
-  </bookmark>
-  <bookmark href="remote:/">
-    <title>Network</title>
-    <info><metadata owner="http://www.kde.org"><IsHidden>true</IsHidden></metadata></info>
   </bookmark>
 </xbel>
