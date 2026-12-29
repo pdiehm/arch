@@ -14,21 +14,21 @@ Host *
 
 Host pascal-pc
   IdentityFile ~/.local/keys/ssh/pascal-pc
-  Port 1970
+  Port 65522
 
 Host pascal-laptop
   IdentityFile ~/.local/keys/ssh/pascal-laptop
-  Port 1970
+  Port 65522
 
 Host bowser
   IdentityFile ~/.local/keys/ssh/bowser
   ForwardAgent yes
-  Port 1970
+  Port 65522
 
 Host goomba
   IdentityFile ~/.local/keys/ssh/goomba
   ForwardAgent yes
-  Port 1970
+  Port 65522
 
 Host github.com
   IdentityFile ~/.local/keys/ssh/github

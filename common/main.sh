@@ -18,7 +18,7 @@ copy -s "host/$HOST_NAME/ssh/host" /etc/ssh/host_key
 copy -sm 444 "host/$HOST_NAME/ssh/auth" /etc/ssh/authorized_keys
 systemd -m sshdgenkeys.service
 systemd -e sshd.service
-TCP+=(1970)
+TCP+=(65522)
 
 package fwupd
 persist /var/lib/fwupd

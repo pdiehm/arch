@@ -8,5 +8,5 @@ PasswordAuthentication no
 PermitRootLogin no
 MaxAuthTries 1
 
-Port 1970
+Port 65522
 GatewayPorts yes
