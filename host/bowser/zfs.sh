@@ -8,6 +8,9 @@ run mkinitcpio --allpresets
 systemd -e {zfs,zfs-import}.target {zfs-import-scan,zfs-mount,zfs-zed}.service
 timer zfs-scrub-all weekly /usr/bin/zpool scrub -a
 
+copy -s host/bowser/zfs /usr/local/keys/zfs
+systemd -ie zfs-load-key.service
+
 write /etc/zfs/zed.d/zed.rc << EOF
 ZED_NOTIFY_VERBOSE=1
 ZED_NTFY_URL="https://ntfy.pdiehm.dev"
