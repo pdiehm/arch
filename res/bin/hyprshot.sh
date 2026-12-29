@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 if [[ $1 == pixel ]]; then
-  exec hyprpicker --autocopy
+  hyprpicker --autocopy
 elif [[ $1 == region ]]; then
   grim -g "$(slurp)" - | swappy -f -
 elif [[ $1 == window ]]; then
