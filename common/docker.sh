@@ -9,10 +9,10 @@ if [[ $HOST_KIND == desktop ]]; then
   write /etc/systemd/system/docker.service.d/prune.conf "[Service]" 'ExecStop=/bin/sh -c "docker container ls --all --quiet | xargs -r docker container rm --force"'
 elif [[ $HOST_KIND == server ]]; then
   run usermod --append --groups docker pascal
+  symlink -u "res/docker/$HOST_NAME" .local/share/docker
   systemd -e docker.service
-  persist -u docker
 
-  BACKUP+=("/home/pascal/docker/**/.env" "/var/lib/docker/volumes/*/")
+  BACKUP+=("/home/pascal/.local/share/docker/**/.env" "/var/lib/docker/volumes/*/")
   write -ax /usr/local/lib/backup/pre.sh "systemctl stop docker.{service,socket}"
   write -ax /usr/local/lib/backup/post.sh "systemctl start docker.{service,socket}"
 else

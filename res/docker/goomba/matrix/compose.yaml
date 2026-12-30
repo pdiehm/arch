@@ -1,0 +1,168 @@
+services:
+  init:
+    build: init
+    network_mode: none
+
+    environment:
+      SYNAPSE_FORM_SECRET: ${SYNAPSE_FORM_SECRET}
+      SYNAPSE_MACAROON_SECRET: ${SYNAPSE_MACAROON_SECRET}
+      SYNAPSE_REGISTRATION_SECRET: ${SYNAPSE_REGISTRATION_SECRET}
+      SYNAPSE_SIGNING_KEY: ${SYNAPSE_SIGNING_KEY}
+      DB_PASSWORD: ${DB_PASSWORD}
+      LIVEKIT_AST: ${LIVEKIT_AST}
+      LIVEKIT_HST: ${LIVEKIT_HST}
+      MAUBOT_PASSWORD: ${MAUBOT_PASSWORD}
+      MAUBOT_SECRET: ${MAUBOT_SECRET}
+
+    volumes:
+      - ./synapse.yaml:/init/synapse.yaml:ro
+      - ./synapse-livekit.yaml:/init/synapse-livekit.yaml:ro
+      - ./maubot.yaml:/init/maubot.yaml:ro
+      - synapse-config:/config/synapse
+      - synapse-media:/data/synapse/media
+      - maubot-config:/config/maubot
+      - maubot-data:/data/maubot
+
+  synapse:
+    image: matrixdotorg/synapse:v1.167.1
+    restart: always
+
+    depends_on:
+      init:
+        condition: service_completed_successfully
+
+      database:
+        condition: service_healthy
+
+    labels:
+      traefik.enable: true
+      traefik.http.routers.matrix.rule: Host(`matrix.pdiehm.dev`)
+      traefik.http.services.matrix.loadbalancer.server.port: 8008
+
+    networks:
+      - default
+      - internal
+      - traefik
+
+    volumes:
+      - synapse-config:/data
+      - synapse-media:/data/media
+
+  database:
+    image: postgres:19.0
+    restart: always
+
+    environment:
+      POSTGRES_DB: synapse
+      POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --locale=C"
+      POSTGRES_USER: synapse
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+
+    healthcheck:
+      start_period: 1m
+      start_interval: 1s
+      test: pg_isready -U synapse
+
+    networks:
+      - internal
+
+    volumes:
+      - database:/var/lib/postgresql
+
+  wellknown:
+    image: nginx:1.31.11
+    restart: always
+
+    labels:
+      traefik.enable: true
+      traefik.http.routers.matrix-wellknown.rule: Host(`pdiehm.dev`) && PathPrefix(`/.well-known/matrix`)
+      traefik.http.services.matrix-wellknown.loadbalancer.server.port: 80
+
+    networks:
+      - traefik
+
+    volumes:
+      - ./wellknown.conf:/etc/nginx/conf.d/default.conf:ro
+
+  livekit:
+    image: livekit/livekit-server:v1.14.1
+    restart: always
+    command: --config /livekit.yaml
+
+    environment:
+      LIVEKIT_KEYS: "synapse: ${LIVEKIT_SECRET}"
+
+    labels:
+      traefik.enable: true
+      traefik.http.routers.matrix-rtc.rule: Host(`matrix-rtc.pdiehm.dev`)
+      traefik.http.services.matrix-rtc.loadbalancer.server.port: 7880
+
+    networks:
+      - default
+      - internal
+      - traefik
+
+    ports:
+      - 7881:7881/tcp
+      - 50100-50200:50100-50200/udp
+
+    volumes:
+      - ./livekit.yaml:/livekit.yaml:ro
+
+  synapse-livekit:
+    image: ghcr.io/element-hq/lk-jwt-service:0.11.0
+    restart: always
+
+    environment:
+      LIVEKIT_URL: wss://matrix-rtc.pdiehm.dev
+      LIVEKIT_KEY: synapse
+      LIVEKIT_SECRET: ${LIVEKIT_SECRET}
+      LIVEKIT_HS_SERVER_NAME: pdiehm.dev
+      LIVEKIT_AS_TOKEN: ${LIVEKIT_AST}
+      LIVEKIT_HS_TOKEN: ${LIVEKIT_HST}
+
+    networks:
+      - default
+      - internal
+
+  maubot:
+    image: dock.mau.dev/maubot/maubot:v0.6.1
+    restart: always
+
+    depends_on:
+      init:
+        condition: service_completed_successfully
+
+      synapse:
+        condition: service_healthy
+
+    labels:
+      traefik.enable: true
+      traefik.http.routers.matrix-maubot.rule: Host(`matrix.pdiehm.dev`) && PathPrefix(`/_matrix/maubot`)
+      traefik.http.services.matrix-maubot.loadbalancer.server.port: 29316
+
+    networks:
+      - default
+      - internal
+      - traefik
+
+    volumes:
+      - maubot-config:/data
+      - maubot-data:/data/maubot
+
+networks:
+  default:
+    enable_ipv6: true
+
+  internal:
+    internal: true
+
+  traefik:
+    external: true
+
+volumes:
+  synapse-config:
+  synapse-media:
+  database:
+  maubot-config:
+  maubot-data:

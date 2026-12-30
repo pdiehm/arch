@@ -1,0 +1,15 @@
+id: synapse-livekit
+url: null
+
+as_token: ${LIVEKIT_AST}
+hs_token: ${LIVEKIT_HST}
+sender_localpart: _livekit
+
+io.element.msc4502.scopes: ["urn:matrix:client:io.element.msc4502:rooms:is_joined"]
+io.element.msc4512.proxy_prefix: "rtc/livekit"
+io.element.msc4512.proxy_url: "http://synapse-livekit:8080"
+
+namespaces:
+  users:
+    - exclusive: false
+      regex: ".*"

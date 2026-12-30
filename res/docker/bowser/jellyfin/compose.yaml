@@ -1,0 +1,20 @@
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:12.4
+    restart: always
+
+    ports:
+      - 8096:8096
+
+    volumes:
+      - config:/config
+      - cache:/cache
+      - ~/archive/Movies:/media:ro
+
+networks:
+  default:
+    enable_ipv6: true
+
+volumes:
+  config:
+  cache:

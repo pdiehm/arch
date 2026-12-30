@@ -1,0 +1,49 @@
+server_name: pdiehm.dev
+public_baseurl: https://matrix.pdiehm.dev
+
+forget_rooms_on_leave: true
+max_event_delay_duration: 24h
+media_store_path: /data/media
+report_stats: true
+
+form_secret: ${SYNAPSE_FORM_SECRET}
+macaroon_secret_key: ${SYNAPSE_MACAROON_SECRET}
+registration_shared_secret: ${SYNAPSE_REGISTRATION_SECRET}
+signing_key_path: /data/signing.key
+
+media_retention:
+  remote_media_lifetime: 7d
+
+experimental_features:
+  msc4502_enabled: true
+  msc4512_enabled: true
+
+trusted_key_servers:
+  - server_name: matrix.org
+
+app_service_config_files:
+  - /data/livekit.yaml
+
+listeners:
+  - type: http
+    port: 8008
+    x_forwarded: true
+
+    resources:
+      - names: [client, federation]
+
+matrix_rtc:
+  advertise_msc4195_stable: true
+
+  transports:
+    - type: m.livekit
+      url: wss://matrix-rtc.pdiehm.dev
+
+database:
+  name: psycopg2
+
+  args:
+    host: database
+    dbname: synapse
+    user: synapse
+    password: ${DB_PASSWORD}

@@ -1,0 +1,20 @@
+database: sqlite:/data/maubot/maubot.db
+
+admins:
+  pascal: ${MAUBOT_PASSWORD}
+
+server:
+  public_url: https://matrix.pdiehm.dev
+  unshared_secret: ${MAUBOT_SECRET}
+
+homeservers:
+  pdiehm.dev:
+    url: https://matrix.pdiehm.dev
+
+plugin_directories:
+  upload: /data/maubot/plugins
+  load: [/data/maubot/plugins]
+  trash: delete
+
+plugin_databases:
+  sqlite: /data/maubot/data
