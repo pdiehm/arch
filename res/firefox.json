@@ -89,6 +89,7 @@
       { "Title": "Nixpkgs Manual", "URL": "https://nixos.org/manual/nixpkgs/stable", "Placement": "menu" },
       { "Title": "PayPal", "URL": "https://paypal.com", "Placement": "menu" },
       { "Title": "Sparkasse", "URL": "https://sparkasse-mainfranken.de", "Placement": "menu" },
+      { "Title": "Traefik", "URL": "https://traefik.pdiehm.dev", "Placement": "menu" },
       { "Title": "Unicode", "URL": "https://symbl.cc/en/unicode-table", "Placement": "menu" }
     ],
 
