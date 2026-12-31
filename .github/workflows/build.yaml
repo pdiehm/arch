@@ -1,0 +1,79 @@
+name: Build
+
+on:
+  push:
+    branches: ["main"]
+
+  pull_request:
+    branches: ["main"]
+
+  schedule:
+    - cron: 0 0 * * *
+
+  workflow_dispatch:
+    inputs:
+      rebuild:
+        type: string
+        required: false
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          submodules: true
+
+      - name: Restore Cache
+        uses: actions/cache/restore@v6.1.0
+        with:
+          key: pkgs-${{ github.run_id }}
+          path: ${{ runner.temp }}/pkgs
+          restore-keys: pkgs
+
+      - name: Build Packages
+        uses: $/.github/actions/build
+        env:
+          GPG_KEY: ${{ secrets.GPG_KEY }}
+          REBUILD: ${{ inputs.rebuild }}
+
+      - name: Save Cache
+        if: github.ref_name == 'main'
+        uses: actions/cache/save@v6.1.0
+        with:
+          key: pkgs-${{ github.run_id }}
+          path: ${{ runner.temp }}/pkgs
+
+      - name: Prepare Pages Root
+        if: github.ref_name == 'main'
+        run: |
+          install -Dm 644 bin/install.sh _site/install.sh
+          mv "$RUNNER_TEMP/repo" _site/pkgs
+
+      - name: Upload Pages Artifact
+        if: github.ref_name == 'main'
+        uses: actions/upload-pages-artifact@v5.0.1
+
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    if: github.ref_name == 'main'
+    needs: build
+
+    permissions:
+      pages: write
+      id-token: write
+
+    steps:
+      - name: Configure Pages
+        uses: actions/configure-pages@v6.0.0
+
+      - name: Deploy Pages
+        uses: actions/deploy-pages@v5.0.1

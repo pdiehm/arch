@@ -1,0 +1,44 @@
+diff --git a/PKGBUILD b/PKGBUILD
+index b620197..9d3905f 100644
+--- a/PKGBUILD
++++ b/PKGBUILD
+@@ -60,6 +60,13 @@ sha512sums=('350ecd59a6a0c9368bb4560812c6b5691bc29a3c42e9e7c3c1f9fce36f3f8b62e8e
+             '22662462c823de243599cdd3483e46ade4ab59b219e907468d34c18e584fe7477548e357ee2ce56bb098cf54b770b108a3511703dd486f0774a65c84af78f6aa'
+             '3c6ee1e4646d09c164a2212f9e4d2f53158ff32911b0972e060a395a8d4685334574a7ede995a81680dcc0750cd3327a78beb7904a4bb326b2399d79a8b12d5e')
+ 
++source+=("pd.patch")
++sha512sums+=("SKIP")
++
++prepare() {
++  patch -d "$pkgname" -p 1 < pd.patch
++}
++
+ build() {
+   local cmake_options=(
+     -B build
+diff --git a/pd.patch b/pd.patch
+new file mode 100644
+index 0000000..160958f
+--- /dev/null
++++ b/pd.patch
+@@ -0,0 +1,20 @@
++diff --git a/src/nvim/clipboard.c b/src/nvim/clipboard.c
++index 991b20986b..0a4f5f04d2 100644
++--- a/src/nvim/clipboard.c
+++++ b/src/nvim/clipboard.c
++@@ -7,6 +7,7 @@
++ #include "nvim/clipboard.h"
++ #include "nvim/eval.h"
++ #include "nvim/eval/typval.h"
+++#include "nvim/globals.h"
++ #include "nvim/option_vars.h"
++ #include "nvim/register.h"
++ 
++@@ -36,6 +37,7 @@ yankreg_T *adjust_clipboard_name(int *name, bool quiet, bool writing)
++   yankreg_T *target = NULL;
++   bool explicit_cb_reg = (*name == '*' || *name == '+');
++   bool implicit_cb_reg = (*name == NUL) && (cb_flags & (kOptCbFlagUnnamed | kOptCbFlagUnnamedplus));
+++  if(reg_executing) goto end;
++   if (!explicit_cb_reg && !implicit_cb_reg) {
++     goto end;
++   }

@@ -1,0 +1,57 @@
+[submodule "pkgs/paru"]
+	path = pkgs/paru
+	url = https://aur.archlinux.org/paru.git
+[submodule "pkgs/nvim-pd"]
+	path = pkgs/nvim-pd
+	url = https://gitlab.archlinux.org/archlinux/packaging/packages/neovim.git
+[submodule "pkgs/tlrc"]
+	path = pkgs/tlrc
+	url = https://aur.archlinux.org/tlrc.git
+[submodule "pkgs/zfs-linux-lts"]
+	path = pkgs/zfs-linux-lts
+	url = https://aur.archlinux.org/zfs-linux-lts.git
+[submodule "pkgs/zfs-utils"]
+	path = pkgs/zfs-utils
+	url = https://aur.archlinux.org/zfs-utils.git
+[submodule "pkgs/cmake-language-server"]
+	path = pkgs/cmake-language-server
+	url = https://aur.archlinux.org/cmake-language-server.git
+[submodule "pkgs/cmake-format"]
+	path = pkgs/cmake-format
+	url = https://aur.archlinux.org/cmake-format.git
+[submodule "pkgs/nixd"]
+	path = pkgs/nixd
+	url = https://aur.archlinux.org/nixd.git
+[submodule "pkgs/nixfmt"]
+	path = pkgs/nixfmt
+	url = https://aur.archlinux.org/nixfmt.git
+[submodule "pkgs/jdtls"]
+	path = pkgs/jdtls
+	url = https://aur.archlinux.org/jdtls.git
+[submodule "pkgs/google-java-format"]
+	path = pkgs/google-java-format
+	url = https://aur.archlinux.org/google-java-format.git
+[submodule "pkgs/phpactor"]
+	path = pkgs/phpactor
+	url = https://aur.archlinux.org/phpactor.git
+[submodule "pkgs/prettier-plugin-php"]
+	path = pkgs/prettier-plugin-php
+	url = https://aur.archlinux.org/prettier-plugin-php.git
+[submodule "pkgs/dockerfmt"]
+	path = pkgs/dockerfmt
+	url = https://aur.archlinux.org/dockerfmt.git
+[submodule "pkgs/prettier-plugin-xml"]
+	path = pkgs/prettier-plugin-xml
+	url = https://aur.archlinux.org/prettier-plugin-xml.git
+[submodule "pkgs/bibtex-tidy"]
+	path = pkgs/bibtex-tidy
+	url = https://aur.archlinux.org/bibtex-tidy.git
+[submodule "pkgs/quickemu"]
+	path = pkgs/quickemu
+	url = https://aur.archlinux.org/quickemu.git
+[submodule "pkgs/via-bin"]
+	path = pkgs/via-bin
+	url = https://aur.archlinux.org/via-bin.git
+[submodule "pkgs/waybar-pd"]
+	path = pkgs/waybar-pd
+	url = https://gitlab.archlinux.org/archlinux/packaging/packages/waybar.git

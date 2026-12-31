@@ -1,0 +1,13 @@
+diff --git a/PKGBUILD b/PKGBUILD
+index 01fef1b..f1d69ad 100644
+--- a/PKGBUILD
++++ b/PKGBUILD
+@@ -15,6 +15,8 @@ sha256sums=('24dfd77c23dfa16429bf84bfcca34bcb277547d33c58f0789f97b6e6db484073'
+             'a2fc1f82264e43873a34e4742b456383f4a32fb474c5618da598f80e6895f8f1'
+             'f551327c1e5e87b9d33642a0644073f1987fb37ebd25387689b28c537f28395d')
+ 
++newver="${pkgver}_$(pacman -Si nix | sed -n "s/^Version\s*: //p" | tr - .)"
++
+ prepare() {
+   cd "$pkgname-$pkgver"
+   patch -Np1 -i "$srcdir/nixd-llvm19-compat.patch"

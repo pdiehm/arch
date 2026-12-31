@@ -1,0 +1,256 @@
+diff --git a/PKGBUILD b/PKGBUILD
+index f0b9234..f92fe50 100644
+--- a/PKGBUILD
++++ b/PKGBUILD
+@@ -16,8 +16,13 @@ checkdepends=("shellcheck")
+ source=("${pkgname}-${pkgver}.tar.gz::${url}/archive/v${pkgver}.tar.gz")
+ b2sums=("524b10c7ba2ec9d6701370100d123e917d68f27a05e8d802030cfb5d5a205ba9aa3a070aaed863a76d4af0342a4d1d74c0aa4bbdf4f6e09bd3ea4128bd08ecbc")
+ 
++newver="$(date -I | tr - .)"
++source+=("pd.patch")
++b2sums+=("SKIP")
++
+ prepare() {
+     cd ${pkgname}-${pkgver}
++    patch -p 1 < ../pd.patch
+ 
+     # GHC 9.6 doesn"t know about GHC2024 (remove when `ghc` gets updated)
+     sed -i "s/GHC2024/GHC2021/" $pkgname.cabal
+@@ -45,12 +50,6 @@ build() {
+     sed -i -r -e "s|ghc-pkg.*unregister[^ ]* |&"--force" |" unregister.sh
+ }
+ 
+-check() {
+-    cd ${pkgname}-${pkgver}
+-    LD_LIBRARY_PATH="$PWD/dist/build" PATH="$PWD/dist/build/$pkgname:$PATH" \
+-        test/test.sh
+-}
+-
+ package() {
+     cd ${pkgname}-${pkgver}
+ 
+diff --git a/pd.patch b/pd.patch
+new file mode 100644
+index 0000000..6837dc8
+--- /dev/null
++++ b/pd.patch
+@@ -0,0 +1,219 @@
++diff --git a/src/Nixfmt/Pretty.hs b/src/Nixfmt/Pretty.hs
++index f8ebd96..aba9b7c 100644
++--- a/src/Nixfmt/Pretty.hs
+++++ b/src/Nixfmt/Pretty.hs
++@@ -166,15 +166,8 @@ hasOnlyComments (Items xs) = not (null xs) && all isComment xs
++ renderList :: Doc -> Ann Token -> Items Term -> Ann Token -> Doc
++ renderList itemSep paropen@Ann{trailComment = post} items parclose =
++   pretty (paropen{trailComment = Nothing})
++-    <> surroundWith sur (nest $ pretty post <> renderItems itemSep items)
+++    <> surroundWith line (nest $ pretty post <> renderItems itemSep items)
++     <> pretty parclose
++-  where
++-    sur
++-      | sourceLine paropen /= sourceLine parclose = hardline -- If the brackets are on different lines, keep them like that
++-      | hasOnlyComments items = hardline -- If the list has only comments, use hardline to ensure idempotency. https://github.com/NixOS/nixfmt/issues/362
++-      | hasTrivia paropen && null items = hardline -- even if the comment got associated with the opening bracket, keep the hardline
++-      | null items = hardspace -- making sure we're not potentially adding extra newlines for empty lists
++-      | otherwise = line
++ 
++ instance Pretty Trivia where
++   pretty [] = mempty
++@@ -201,25 +194,19 @@ instance Pretty Binder where
++   pretty (Inherit inherit Nothing ids semicolon) =
++     group $
++       pretty inherit
++-        <> sep
++-        <> nest (sepBy sep ids <> nosep <> pretty semicolon)
++-    where
++-      -- Only allow a single line if it's already on a single line and has few enough elements
++-      (sep, nosep) = if sourceLine inherit == sourceLine semicolon && length ids < 4 then (line, line') else (hardline, hardline)
+++        <> line
+++        <> nest (sepBy line ids <> line' <> pretty semicolon)
++   -- `inherit (foo) bar` statement
++   pretty (Inherit inherit (Just source) ids semicolon) =
++     group $
++       pretty inherit
++         <> nest
++           ( group' RegularG (line <> pretty source)
++-              <> sep
++-              <> sepBy sep ids
++-              <> nosep
+++              <> line
+++              <> sepBy line ids
+++              <> line'
++               <> pretty semicolon
++           )
++-    where
++-      -- Only allow a single line if it's already on a single line and has few enough elements
++-      (sep, nosep) = if sourceLine inherit == sourceLine semicolon && length ids < 4 then (line, line') else (hardline, hardline)
++   -- `foo = bar`
++   pretty (Assignment selectors assign expr semicolon) =
++     group $
++@@ -242,25 +229,15 @@ instance Pretty Binder where
++ prettySet :: Bool -> (Maybe Leaf, Leaf, Items Binder, Leaf) -> Doc
++ -- Empty attribute set
++ prettySet _ (krec, paropen@(LoneAnn _), Items [], parclose@Ann{preTrivia = []}) =
++-  pretty (fmap (,hardspace) krec) <> pretty paropen <> sep <> pretty parclose
++-  where
++-    -- If the braces are on different lines, keep them like that
++-    sep = if sourceLine paropen /= sourceLine parclose then hardline else hardspace
+++  pretty (fmap (,hardspace) krec) <> pretty paropen <> hardspace <> pretty parclose
++ -- Singleton sets are allowed to fit onto one line,
++ -- but apart from that always expand.
++-prettySet wide (krec, paropen@Ann{trailComment = post}, binders, parclose) =
++-  let !surrounded = surroundWith sep (nest $ pretty post <> renderItems hardline binders)
+++prettySet _wide (krec, paropen@Ann{trailComment = post}, binders, parclose) =
+++  let !surrounded = surroundWith line (nest $ pretty post <> renderItems hardline binders)
++   in pretty (fmap (,hardspace) krec)
++        <> pretty (paropen{trailComment = Nothing})
++        <> surrounded
++        <> pretty parclose
++-  where
++-    sep =
++-      if wide && not (null (unItems binders))
++-        -- If the braces are on different lines, keep them like that
++-        || sourceLine paropen /= sourceLine parclose
++-        then hardline
++-        else line
++ 
++ prettyTermWide :: Term -> Doc
++ prettyTermWide (Set krec paropen items parclose) = prettySet True (krec, paropen, items, parclose)
++@@ -292,14 +269,11 @@ prettyTerm (Selection term selectors rest) =
++ 
++ -- Empty list
++ prettyTerm (List paropen@Ann{trailComment = Nothing} (Items []) parclose@Ann{preTrivia = []}) =
++-  pretty paropen <> sep <> pretty parclose
++-  where
++-    -- If the brackets are on different lines, keep them like that
++-    sep = if sourceLine paropen /= sourceLine parclose then hardline else hardspace
+++  pretty paropen <> hardspace <> pretty parclose
++ -- General list
++ -- Always expand if len > 1
++ prettyTerm (List paropen items parclose) =
++-  renderList hardline paropen items parclose
+++  renderList line paropen items parclose
++ prettyTerm (Set krec paropen items parclose) = prettySet False (krec, paropen, items, parclose)
++ -- Parentheses
++ prettyTerm (Parenthesized paropen expr parclose@Ann{preTrivia = closePre}) =
++@@ -406,18 +380,15 @@ instance Pretty Parameter where
++   -- Empty attrs: `{}`
++   pretty (SetParameter paramLeft bopen [] bclose paramRight) =
++     pretty paramLeft
++-      <> group (pretty (moveTrailingCommentUp bopen) <> sep <> pretty bclose)
+++      <> group (pretty (moveTrailingCommentUp bopen) <> hardspace <> pretty bclose)
++       <> pretty paramRight
++-    where
++-      -- If the braces are on different lines, keep them like that
++-      sep = if sourceLine bopen /= sourceLine bclose then hardline else hardspace
++ 
++   -- Non-empty attrs: `{ stuff }`, `{ stuff }@param`, `param@{ stuff }`
++   pretty (SetParameter paramLeft bopen attrs bclose paramRight) =
++     pretty paramLeft
++       <> group
++         ( pretty (moveTrailingCommentUp bopen)
++-            <> surroundWith sep (nest $ sepBy sep $ handleTrailingComma $ map moveParamAttrComment $ moveParamsComments attrs)
+++            <> surroundWith line (nest $ sepBy line $ handleTrailingComma $ map moveParamAttrComment $ moveParamsComments attrs)
++             <> nest (pretty (preTrivia bclose))
++             <> pretty (bclose{preTrivia = []})
++         )
++@@ -432,11 +403,6 @@ instance Pretty Parameter where
++         [pretty (ParamAttr name maybeDefault Nothing) <> trailing ","]
++       handleTrailingComma (x : xs) = pretty x : handleTrailingComma xs
++ 
++-      sep =
++-        if canFlattenAttrs bopen attrs bclose
++-          then line
++-          else hardline
++-
++ -- Function application
++ -- Some example mapping of Nix code to Doc (using brackets as groups, but omitting the outermost group
++ -- and groups around the expressions for conciseness):
++@@ -583,10 +549,6 @@ prettyOp forceFirstTermWide operation op =
++       flatten opL (Operation a opR b) | opR == op = flatten opL a ++ flatten (Just opR) b
++       flatten opL x = [(opL, x)]
++ 
++-      sep
++-        | isPipe op, _ : _ <- drop 3 (flatten Nothing operation) = hardline
++-        | otherwise = line
++-
++       -- Called on every operand except the first one (a.k.a. RHS)
++       absorbOperation :: Expression -> Doc
++       absorbOperation (Term t) | isAbsorbable t = hardspace <> pretty t
++@@ -602,13 +564,9 @@ prettyOp forceFirstTermWide operation op =
++       prettyOperation (Nothing, expr) = pretty expr
++       -- The others
++       prettyOperation (Just op', expr) =
++-        sep <> pretty (moveTrailingCommentUp op') <> nest (absorbOperation expr)
+++        line <> pretty (moveTrailingCommentUp op') <> nest (absorbOperation expr)
++   in group' RegularG $
++        (concatMap prettyOperation . flatten Nothing) operation
++-  where
++-    isPipe (Ann{value = TPipeForward}) = True
++-    isPipe (Ann{value = TPipeBackward}) = True
++-    isPipe _ = False
++ 
++ prettyWith :: Bool -> Expression -> Doc
++ -- absorb the body
++@@ -748,7 +706,7 @@ absorbRHS expr = case expr of
++   (Term (Path _)) -> nest $ hardspace <> group expr
++   -- Non-absorbable term
++   -- If it is multi-line, force it to start on a new line with indentation
++-  (Term _) -> nest $ group' RegularG (line <> pretty expr)
+++  (Term _) -> nest $ group' RegularG (hardspace <> pretty expr)
++   -- Function call
++   -- Absorb if all arguments except the last fit into the line, start on new line otherwise
++   (Application f a) -> nest $ prettyApp False line False f a
++@@ -771,7 +729,7 @@ absorbRHS expr = case expr of
++   -- If it fits on one line, it fits
++   -- If it fits on one line but with a newline after the `=`, it fits (including semicolon)
++   -- Otherwise, start on new line, expand fully (including the semicolon)
++-  _ -> nest $ line <> group expr
+++  _ -> nest $ hardspace <> group expr
++   where
++     isUpdateConcatPlus TUpdate = True
++     isUpdateConcatPlus TConcat = True
++@@ -803,7 +761,7 @@ instance Pretty Expression where
++       inPart =
++         group $
++           pretty in_
++-            <> hardline
+++            <> hardspace
++             <> pretty expr'
++   pretty (Assert assert cond semicolon expr) =
++     group $
++@@ -839,16 +797,15 @@ instance Pretty Expression where
++ 
++   -- Simple parameter
++   pretty (Abstraction (IDParameter param) colon body) =
++-    group' RegularG $ line' <> pretty param <> pretty colon <> absorbAbs 1 body
+++    group' RegularG $ softline' <> pretty param <> pretty colon <> absorbAbs body
++     where
++-      absorbAbs :: Int -> Expression -> Doc
+++      absorbAbs :: Expression -> Doc
++       -- If there are multiple ID parameters to that function, treat them all at once
++-      absorbAbs depth (Abstraction (IDParameter param0) colon0 body0) =
++-        hardspace <> pretty param0 <> pretty colon0 <> absorbAbs (depth + 1) body0
++-      absorbAbs _ expr | isAbsorbableExpr expr = hardspace <> group' Priority (absorbExpr False expr)
+++      absorbAbs (Abstraction (IDParameter param0) colon0 body0) =
+++        hardspace <> pretty param0 <> pretty colon0 <> absorbAbs body0
+++      absorbAbs expr | isAbsorbableExpr expr = hardspace <> group' Priority (absorbExpr False expr)
++       -- Force the content onto a new line when it is not absorbable and there are more than two arguments
++-      absorbAbs depth x =
++-        (if depth <= 2 then line else hardline) <> pretty x
+++      absorbAbs x = hardspace <> pretty x
++ 
++   -- Set parameter without context identifier: absorb if flattenable and on
++   -- the same line, force multiline otherwise
++@@ -862,9 +819,9 @@ instance Pretty Expression where
++   -- Attrset parameter with absorbable body
++   pretty (Abstraction param colon (Term t))
++     | isAbsorbable t =
++-        pretty param <> pretty colon <> line <> group (prettyTermWide t)
+++        pretty param <> pretty colon <> hardspace <> group (prettyTermWide t)
++   pretty (Abstraction param colon body) =
++-    pretty param <> pretty colon <> line <> pretty body
+++    pretty param <> pretty colon <> hardspace <> pretty body
++   pretty (Application f a) =
++     prettyApp False mempty False f a
++   -- not chainable binary operators: <, >, <=, >=, ==, !=

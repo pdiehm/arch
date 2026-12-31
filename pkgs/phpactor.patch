@@ -1,0 +1,15 @@
+diff --git a/PKGBUILD b/PKGBUILD
+index 95fcd9e..1f9a984 100644
+--- a/PKGBUILD
++++ b/PKGBUILD
+@@ -16,6 +16,10 @@ provides=(phpactor)
+ source=("https://github.com/phpactor/phpactor/archive/refs/tags/${pkgver}.tar.gz")
+ sha256sums=("3cb32869fb5dfd514c8994f689ee12ceede816657b10f9a8a8579123a7e36bbf")
+ 
++prepare() {
++  sudo sh -c 'echo "extension=iconv" > /etc/php/conf.d/phpactor.ini'
++}
++
+ check() {
+   if ! php -m | grep iconv >/dev/null; then
+     echo "The iconv extension is not installed for the php installation in use.

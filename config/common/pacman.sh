@@ -4,9 +4,9 @@ write -a /etc/fstab "LABEL=root /var/cache/pacman/pkg btrfs subvol=pkgs 0 2"
 
 run pacman-key --init
 run pacman-key --populate
-run pacman-key --add "$(use res/aur.pub)"
-run pacman-key --lsign-key "2E0A8522A1B73901C93EF024DF9F6915A409F6E8"
-write -a /etc/pacman.conf "" "[aur]" "Server = https://pdiehm.github.io/aur"
+run pacman-key --add "$(use res/pkgs.pub)"
+run pacman-key --lsign-key "7DE2C90A53A02A69AB1FA5B3AE6EE767144EF751"
+write -a /etc/pacman.conf "" "[pkgs]" "Server = https://pdiehm.github.io/arch/pkgs"
 
 package arch-install-scripts dosfstools btrfs-progs cryptsetup sudo gcc git
 timer pacman-gc monthly /usr/bin/pacman --noconfirm --sync --clean

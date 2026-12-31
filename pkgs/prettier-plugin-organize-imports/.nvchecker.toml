@@ -1,0 +1,3 @@
+[prettier-plugin-organize-imports]
+source = "npm"
+npm = "prettier-plugin-organize-imports"

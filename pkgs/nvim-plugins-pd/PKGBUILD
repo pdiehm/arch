@@ -1,0 +1,65 @@
+# Maintainer: Pascal Diehm <pdiehm8@gmail.com>
+# shellcheck disable=SC2034,SC2154
+
+pkgname="nvim-plugins-pd"
+pkgver="$(date -I | tr - .)"
+pkgrel="1"
+pkgdesc="Neovim plugin collection"
+arch=("x86_64")
+makedepends=("git" "nvim" "tree-sitter-cli" "tar" "curl" "make" "gcc" "cargo")
+
+source=(
+  "git+https://github.com/nvim-treesitter/nvim-treesitter"
+  "git+https://github.com/neovim/nvim-lspconfig"
+  "git+https://github.com/stevearc/conform.nvim"
+  "git+https://github.com/saghen/blink.cmp"
+  "git+https://github.com/kylechui/nvim-surround"
+  "git+https://github.com/windwp/nvim-ts-autotag"
+  "git+https://github.com/navarasu/onedark.nvim"
+  "git+https://github.com/nvim-lualine/lualine.nvim"
+  "git+https://github.com/akinsho/bufferline.nvim"
+  "git+https://github.com/lewis6991/gitsigns.nvim"
+  "git+https://github.com/stevearc/oil.nvim"
+  "git+https://github.com/nvim-telescope/telescope.nvim"
+  "git+https://github.com/nvim-telescope/telescope-fzf-native.nvim"
+  "git+https://github.com/nvim-telescope/telescope-ui-select.nvim"
+  "git+https://github.com/folke/todo-comments.nvim"
+  "git+https://github.com/akinsho/toggleterm.nvim"
+  "git+https://github.com/hat0uma/csvview.nvim"
+  "git+https://github.com/saghen/blink.lib"            # blink.cmp
+  "git+https://github.com/nvim-tree/nvim-web-devicons" # lualine, oil
+  "git+https://github.com/nvim-lua/plenary.nvim"       # telescope, todo-comments
+)
+
+sha256sums=("${source[@]/*/SKIP}")
+
+build() {
+  mkdir .tmp
+  mv ./* .tmp
+
+  mkdir -p runtime/pack/pd site
+  mv .tmp runtime/pack/pd/start
+
+  for path in runtime/pack/pd/start/*/doc; do
+    VIMRUNTIME="$PWD/runtime" nvim -es -u NONE -i NONE -c "helptags $path"
+  done
+
+  VIMRUNTIME="$PWD/runtime" nvim -es -u NONE -i NONE \
+    -c "lua require('nvim-treesitter').setup({ install_dir = '$PWD/site' })" \
+    -c "lua require('nvim-treesitter').install({ 'stable', 'unstable' }):wait(600000)" \
+    -c "lua require('blink.cmp').build():wait(600000)"
+
+  sed -Ei "s|^(\s*install_dir) = .*|\1 = '/usr/share/nvim/site',|" runtime/pack/pd/start/nvim-treesitter/lua/nvim-treesitter/config.lua
+  make -C runtime/pack/pd/start/telescope-fzf-native.nvim
+  rm -rf runtime/pack/pd/start/blink.cmp/target
+
+  for path in site/queries/*; do
+    rm "$path"
+    ln -s "../../runtime/pack/pd/start/nvim-treesitter/runtime/queries/${path##*/}" "$path"
+  done
+}
+
+package() {
+  install -d "$pkgdir/usr/share/nvim"
+  mv runtime site "$pkgdir/usr/share/nvim"
+}

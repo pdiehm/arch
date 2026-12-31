@@ -1,0 +1,3 @@
+[prettier-plugin-css-order]
+source = "npm"
+npm = "prettier-plugin-css-order"
