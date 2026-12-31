@@ -560,8 +560,8 @@ if [[ ! -d $TMP/secrets/keys ]]; then
 fi
 
 mkdir -p "$TMP/stages/$STAGE"
-DRY=1 import main
-DRY=0 import main
+DRY=1 import config
+DRY=0 import config
 
 if [[ -v SM_BREAK ]]; then
   if ! env -C "$TMP" bash; then
