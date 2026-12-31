@@ -12,7 +12,7 @@ fatal() {
 resolve() {
   local src="${1%.git}.git"
 
-  for src in "$src" "gh:/$src" "gh:$src" ""; do
+  for src in "$src" "gh:/$src" "gh:$src"; do
     if git ls-remote "$src" &> /dev/null; then
       echo "$src"
       return
@@ -104,8 +104,11 @@ clone() {
 }
 
 create() {
-  mkdir "$1"
-  git -C "$1" init
+  NAME="$1"
+  if [[ -d $NAME ]]; then fatal "Repo exists: $NAME"; fi
+
+  mkdir "$NAME"
+  git -C "$NAME" init
 }
 
 edit() {
@@ -121,11 +124,8 @@ edit() {
 
 fetch() {
   for repo; do
-    if [[ -d $repo ]]; then
-      git -C "$repo" fetch
-    else
-      fatal "No such repo: $repo"
-    fi
+    enter "$repo"
+    git fetch
   done
 }
 
@@ -235,8 +235,8 @@ temp() {
   SRC="$(resolve "$1")"
   if [[ ! $SRC ]]; then fatal "Not found: $1"; fi
 
-  trap 'rm -rf "$TMP"' EXIT
   TMP="$(mktemp -d)"
+  trap 'rm -rf "$TMP"' EXIT
 
   git clone "$SRC" "$TMP"
   env -C "$TMP" "$SHELL"

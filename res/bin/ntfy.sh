@@ -33,8 +33,7 @@ if (($# == 0)); then
   exit 1
 fi
 
-curl -fsSL -d "$*" \
+curl -fsSL -d "$*" "https://ntfy.pdiehm.dev/$CHANNEL" \
   -H "Authorization: Bearer $(< /usr/local/keys/ntfy)" \
   ${PRIORITY:+-H "Priority: $PRIORITY"} \
-  ${TITLE:+-H "Title: $TITLE"} \
-  "https://ntfy.pdiehm.dev/$CHANNEL"
+  ${TITLE:+-H "Title: $TITLE"}

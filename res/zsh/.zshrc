@@ -3,14 +3,13 @@
 PROMPT='%F{4}%~%f$(_prompt_git) %F{%(?.5.1)}$(_prompt_char)%f '
 RPROMPT='$(_prompt_host)'
 
-setopt PROMPT_SUBST
-setopt SHARE_HISTORY
-setopt HIST_IGNORE_SPACE
-
-mkdir -p ~/.local/state/zsh
 HISTFILE="$HOME/.local/state/zsh/history"
 HISTSIZE=9999
 SAVEHIST=9999
+
+setopt PROMPT_SUBST
+setopt SHARE_HISTORY
+setopt HIST_IGNORE_SPACE
 
 bindkey -rp ""
 bindkey -R " "-"~" self-insert
@@ -39,6 +38,7 @@ bindkey "^Z" undo                                # Ctrl+Z
 bindkey "^Y" redo                                # Ctrl+Y
 
 autoload -Uz compinit
+mkdir -p ~/.local/state/zsh
 compinit -d ~/.local/state/zsh/compdump
 
 compdef _nothing ntfy
@@ -55,7 +55,6 @@ alias l="ls --all --long --group"
 alias ls="eza"
 alias lsblk="lsblk --output NAME,TYPE,SIZE,PTTYPE,PARTLABEL,PARTTYPENAME,LABEL,FSTYPE"
 alias ntfy="ntfy -c main"
-alias parallel="parallel --group --keep-order"
 alias rg="rg --follow --hidden --smart-case --pcre2"
 alias tx="tmux new -As main"
 alias type="type -as"
@@ -88,9 +87,8 @@ ed() {
   elif [[ -d $1 ]]; then
     env -C "$1" "$EDITOR" .
   else
-    local dir="$(dirname "$1")"
-    mkdir -p "$dir"
-    env -C "$dir" "$EDITOR" "$(basename "$1")"
+    local dir="$(dirname "$1")" file="$(basename "$1")"
+    mkdir -p "$dir" && env -C "$dir" "$EDITOR" "$file"
   fi
 }
 
@@ -100,9 +98,11 @@ mkcd() {
 }
 
 watch() (
-  local cmd="$(printf "%q" "$(printf "%q " "$@")")"
-  trap "printf '\e[?25h\e[?1049l'" EXIT
+  local cmd="$(printf " %q " "$@")"
+  cmd="$(printf "%q" "$cmd")"
+
   trap "exit 0" INT
+  trap "printf '\e[?25h\e[?1049l'" EXIT
   printf "\e[?25l\e[?1049h"
 
   while true; do

@@ -6,14 +6,6 @@ shopt -s nullglob
 cd "$(dirname "$(realpath "$0")")/.."
 source bin/lib.sh
 
-as_root() {
-  if ((UID)); then
-    exec sudo "$0" "$@"
-  else
-    "$@"
-  fi
-}
-
 overlay() {
   trap 'unmount "$TMP/boot"; unmount "$TMP/root"; rm -rf --one-file-system "$TMP"' EXIT
   TMP="$(mktemp -d)"
@@ -196,6 +188,6 @@ upgrade() {
 case "${1:-help}" in
   help) help ;;
   edit | sync) "$@" ;;
-  fix | rebuild | secrets | upgrade) as_root "$@" ;;
+  fix | rebuild | secrets | upgrade) if ((UID)); then exec sudo "$0" "$@"; else "$@"; fi ;;
   *) fatal "Illegal command: $1" ;;
 esac

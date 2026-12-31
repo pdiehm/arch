@@ -1,4 +1,6 @@
-package "$HOST_KERNEL" linux-firmware
+package "$HOST_KERNEL" linux-firmware limine "$HOST_CPU-ucode"
+copy -v "KERNEL=$HOST_KERNEL" res/limine.conf /boot/limine.conf
+
 copy res/initcpio/root/hook.sh /etc/initcpio/hooks/root
 copy res/initcpio/root/install.sh /etc/initcpio/install/root
 conf /etc/mkinitcpio.conf "HOOKS=(base udev keyboard autodetect microcode modconf block filesystems root fsck)"
@@ -6,9 +8,6 @@ run mkinitcpio --allpresets
 
 copy -s "host/$HOST_NAME/disk" /usr/local/keys/disk
 systemd -ie autocrypt.service
-
-package limine "$HOST_CPU-ucode"
-copy -v "KERNEL=$HOST_KERNEL" res/limine.conf /boot/limine.conf
 
 if [[ $HOST_BOOT == efi ]]; then
   upgrade <<< "mkdir -p /boot/EFI/BOOT && cp /usr/share/limine/BOOTX64.EFI /boot/EFI/BOOT"

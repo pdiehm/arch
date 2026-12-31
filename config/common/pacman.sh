@@ -1,5 +1,5 @@
-conf -e /etc/pacman.conf Color VerbosePkgLists
 copy res/mirrorlist /etc/pacman.d/mirrorlist
+conf -e /etc/pacman.conf Color VerbosePkgLists
 write -a /etc/fstab "LABEL=root /var/cache/pacman/pkg btrfs subvol=pkgs 0 2"
 
 run pacman-key --init

@@ -1,4 +1,3 @@
-compdef _nothing genpw
 compdef _nothing wp-toggle
 compdef _bwrap bw
 compdef _mk mk
@@ -7,6 +6,7 @@ compdef _repo repo
 compdef _tldr tl
 compdef '_arguments ":cmd:(power discoverable)"' bt-toggle
 compdef '_arguments ":cmd:(pixel region window monitor)"' hyprshot
+compdef '_arguments "-h[help]" "-e[entropy]:_nothing" "-w[wordlen]:_nothing"' genpw
 
 alias docker="sudo docker"
 alias help='bash -c "help \$0"'
@@ -48,8 +48,8 @@ _mk() {
 
 _mnt() {
   if ((CURRENT == 2)); then
-    local cmp=("tmpfs" "android" /dev/{sd,hd,md,vd,sr,nvme,loop}* /dev/disk/by-label/* /dev/disk/by-partlabel/*)
-    compadd "${cmp[@]##*/}"
+    local cmp=(/dev/{sd,hd,md,vd,sr,nvme,loop}* /dev/disk/by-label/* /dev/disk/by-partlabel/*)
+    compadd "${cmp[@]##*/}" tmpfs android
     compadd -S "" "ssh://"
     _files
   fi

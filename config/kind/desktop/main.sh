@@ -10,9 +10,9 @@ import ./scripts
 package tlrc
 upgrade -u tldr --update
 
-symlink /usr/lib/systemd/system/poweroff.target /etc/systemd/system/ctrl-alt-del.target
-copy res/systemd/logind.conf /etc/systemd/logind.conf
 write /etc/sysctl.d/sysrq.conf "kernel.sysrq = 1"
+copy res/systemd/logind.conf /etc/systemd/logind.conf
+symlink /usr/lib/systemd/system/poweroff.target /etc/systemd/system/ctrl-alt-del.target
 
 symlink -u res/apps .local/share/applications
 write -a /etc/fstab "tmpfs /home/pascal/Temp tmpfs uid=1000,gid=1000 0 0"

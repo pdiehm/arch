@@ -4,7 +4,6 @@ import ./boot
 import ./user
 import ./locale
 import ./network
-import ./backup
 import ./docker
 import ./programs
 
@@ -28,6 +27,14 @@ systemd -e fstrim.timer
 systemd -d systemd-userdbd.socket
 persist /var/lib/systemd
 persist -u .local/share/systemd
+
+if ((DRY)); then
+  BACKUP=()
+elif ((${#BACKUP[@]})); then
+  copy -x -v "HOST=$HOST_NAME" -v "TARGETS=${BACKUP[*]}" res/bin/backup.sh /usr/local/lib/backup/backup.sh
+  copy -s ssh/backup /usr/local/keys/backup
+  timer -nh bowser backup "Sat 03:00" /usr/local/lib/backup/backup.sh
+fi
 
 package pkgstats wireguard-tools \
   bat eza fd ripgrep jq pv fzf rsync parallel lsof \

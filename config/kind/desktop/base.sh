@@ -21,6 +21,6 @@ copy res/greetd.toml /etc/greetd/config.toml
 systemd -e greetd.service
 
 package hyprland hyprpaper hyprlock hypridle hyprshutdown xdg-desktop-portal-hyprland
-symlink -u res/hypr .config/hypr
-symlink -u res/keyboard.xkb .local/share/keyboard.xkb
 symlink -u res/wallpaper.jpg .local/share/wallpaper.jpg
+symlink -u res/keyboard.xkb .local/share/keyboard.xkb
+symlink -u res/hypr .config/hypr

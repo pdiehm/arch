@@ -1,6 +1,6 @@
 package zfs-linux-lts
-run sed -i "s/Priority: high/Priority: default/" /etc/zfs/zed.d/zed-functions.sh
 write -x /usr/bin/hostname "#!/bin/sh" "cat /etc/hostname"
+run sed -i "s/Priority: high/Priority: default/" /etc/zfs/zed.d/zed-functions.sh
 
 conf /etc/mkinitcpio.conf "HOOKS=(base udev keyboard autodetect microcode modconf block filesystems root zfs fsck)"
 run mkinitcpio --allpresets
