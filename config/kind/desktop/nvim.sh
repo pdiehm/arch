@@ -6,7 +6,10 @@ package nvim-pd nvim-plugins-pd vim-spell-de \
   bibtex-tidy cmake-format dockerfmt google-java-format nixfmt-pd shfmt stylua
 
 symlink -u res/nvim .config/nvim
-write -au .config/dropin/env.sh "EDITOR=nvim"
-
 symlink -u res/clangd .config/clangd
 symlink -u res/latexindent.yaml .config/latexindent.yaml
+
+write -au .config/dropin/env.sh << EOF
+EDITOR="nvim"
+MANPAGER="nvim +Man!"
+EOF
