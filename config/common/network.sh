@@ -2,10 +2,10 @@ copy res/systemd/resolved.conf /etc/systemd/resolved.conf
 write /etc/tmpfiles.d/resolvconf.conf "L+! /etc/resolv.conf - - - - ../run/systemd/resolve/stub-resolv.conf"
 systemd -e systemd-resolved.service
 
-package dynhostmgr
-systemd -e dynhostmgr.service
-copy res/hosts/static /etc/hosts
-copy res/hosts/dynamic /etc/dynhosts
+package fping
+copy -x res/bin/dynhostmgr.sh /usr/local/lib/dynhostmgr/dynhostmgr
+copy res/hosts /etc/hosts
+systemd -ie dynhostmgr.service
 
 if ((DRY)); then
   TCP=(1234)
