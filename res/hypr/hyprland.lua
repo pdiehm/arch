@@ -1,4 +1,6 @@
 require("hyprland.main")
 require("hyprland.binds")
 require("hyprland.animations")
-pcall(require, "hyprland.dropin")
+
+---@diagnostic disable-next-line: param-type-mismatch
+pcall(loadfile("/home/pascal/.config/dropin/hyprland.lua"))
