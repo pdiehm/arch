@@ -4,7 +4,7 @@ After=network.target systemd-networkd-wait-online.service NetworkManager-wait-on
 Before=network-online.target
 
 [Service]
-ExecStart=/usr/local/lib/dynhostmgr/dynhostmgr
+ExecStart=/usr/local/lib/dynhostmgr/dynhostmgr.sh
 ExecStartPost=/bin/sh -c "while grep -q '^#dynamic' /etc/hosts; do sleep 1; done"
 
 [Install]

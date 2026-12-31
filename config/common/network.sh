@@ -3,7 +3,7 @@ write /etc/tmpfiles.d/resolvconf.conf "L+! /etc/resolv.conf - - - - ../run/syste
 systemd -e systemd-resolved.service
 
 package fping
-copy -x res/bin/dynhostmgr.sh /usr/local/lib/dynhostmgr/dynhostmgr
+copy -x res/bin/dynhostmgr.sh /usr/local/lib/dynhostmgr/dynhostmgr.sh
 copy res/hosts /etc/hosts
 systemd -ie dynhostmgr.service
 
