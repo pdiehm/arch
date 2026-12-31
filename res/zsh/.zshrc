@@ -9,6 +9,7 @@ SAVEHIST=9999
 
 setopt PROMPT_SUBST
 setopt SHARE_HISTORY
+setopt HIST_IGNORE_DUPS
 setopt HIST_IGNORE_SPACE
 
 bindkey -rp ""
