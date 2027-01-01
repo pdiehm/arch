@@ -1,0 +1,5 @@
+[admin]
+  upsmon primary
+  password = @PASSWORD@
+  instcmds = ALL
+  actions = SET
